@@ -29,11 +29,16 @@ export function SettingsForm({ defaultValues }: { defaultValues: SettingsInput }
    */
   function onSubmit(values: SettingsInput) {
     startTransition(async () => {
-      const result = await saveSettingsAction(values);
-      if (result.ok) {
-        toast.success(result.message);
-      } else {
-        toast.error(result.error);
+      try {
+        const result = await saveSettingsAction(values);
+        if (result.ok) {
+          toast.success(result.message);
+        } else {
+          toast.error(result.error);
+        }
+      } catch {
+        // 네트워크 오류 등 ActionResult를 받지 못한 경우에도 에러 경계로 넘어가지 않도록 처리
+        toast.error("저장 중 문제가 발생했습니다. 잠시 후 다시 시도해 주세요.");
       }
     });
   }
@@ -86,8 +91,11 @@ export function SettingsForm({ defaultValues }: { defaultValues: SettingsInput }
                 {...field}
                 id="description"
                 aria-invalid={fieldState.invalid}
+                aria-describedby="description-hint"
               />
-              <FieldDescription>최대 200자까지 입력할 수 있습니다.</FieldDescription>
+              <FieldDescription id="description-hint">
+                최대 200자까지 입력할 수 있습니다.
+              </FieldDescription>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
             </Field>
           )}
