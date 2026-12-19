@@ -12,6 +12,7 @@ create table if not exists public.items (
 
 alter table public.items enable row level security;
 
+drop policy if exists "items: anon can read" on public.items;
 create policy "items: anon can read"
   on public.items for select
   to anon
@@ -28,24 +29,31 @@ create table if not exists public.app_settings (
 
 alter table public.app_settings enable row level security;
 
+drop policy if exists "app_settings: anon can read" on public.app_settings;
 create policy "app_settings: anon can read"
   on public.app_settings for select
   to anon
   using (true);
 
+drop policy if exists "app_settings: anon can write (starter only)" on public.app_settings;
 create policy "app_settings: anon can write (starter only)"
   on public.app_settings for insert
   to anon
   with check (id = 1);
 
+drop policy if exists "app_settings: anon can update (starter only)" on public.app_settings;
 create policy "app_settings: anon can update (starter only)"
   on public.app_settings for update
   to anon
   using (id = 1)
   with check (id = 1);
 
--- 샘플 항목 시드
-insert into public.items (name, status) values
+-- 샘플 항목 시드 (재실행해도 중복되지 않도록 items가 비어 있을 때만 삽입)
+insert into public.items (name, status)
+select v.name, v.status
+from (values
   ('첫 번째 프로젝트', 'active'),
   ('디자인 시스템 정리', 'active'),
-  ('이전 릴리스 문서', 'archived');
+  ('이전 릴리스 문서', 'archived')
+) as v(name, status)
+where not exists (select 1 from public.items);
