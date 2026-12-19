@@ -11,13 +11,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+/** 구독할 외부 변화가 없으므로 identity가 고정된 no-op 구독 함수 */
+const noopSubscribe = () => () => {};
+
 /**
  * 클라이언트 마운트 여부를 반환합니다. 서버/초기 하이드레이션에서는 false입니다.
  * @returns 마운트 완료 시 true
  */
 function useMounted() {
   return useSyncExternalStore(
-    () => () => {},
+    noopSubscribe,
     () => true,
     () => false,
   );
