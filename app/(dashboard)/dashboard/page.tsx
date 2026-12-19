@@ -9,6 +9,19 @@ export const metadata: Metadata = {
 };
 
 /**
+ * ISO 날짜 문자열을 한국어 날짜 형식으로 바꿉니다. 파싱 실패 시 원본을 그대로 반환합니다.
+ * @param value ISO 8601 날짜 문자열 (예: 2026-12-01 또는 timestamptz 문자열)
+ * @returns 표시용 날짜 문자열
+ */
+function formatDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return value;
+  }
+  return new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium" }).format(date);
+}
+
+/**
  * 대시보드 개요: 통계 카드와 최근 항목 목록.
  * 데이터는 서버 컴포넌트에서 조회합니다.
  */
@@ -55,7 +68,9 @@ export default async function DashboardPage() {
               <li key={item.id} className="flex items-center justify-between py-3">
                 <div>
                   <p className="font-medium">{item.name}</p>
-                  <p className="text-xs text-muted-foreground">{item.createdAt}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(item.createdAt)}
+                  </p>
                 </div>
                 <Badge variant={item.status === "active" ? "default" : "secondary"}>
                   {item.status === "active" ? "진행 중" : "보관됨"}
