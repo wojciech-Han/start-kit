@@ -16,6 +16,22 @@ interface ItemRow {
 }
 
 /**
+ * 알 수 없는 값이 ItemRow 형태인지 런타임에 확인합니다.
+ * @param value DB 응답의 한 행
+ * @returns ItemRow 형태이면 true
+ */
+function isItemRow(value: unknown): value is ItemRow {
+  if (typeof value !== "object" || value === null) return false;
+  const row = value as Record<string, unknown>;
+  return (
+    typeof row.id === "string" &&
+    typeof row.name === "string" &&
+    (row.status === "active" || row.status === "archived") &&
+    typeof row.created_at === "string"
+  );
+}
+
+/**
  * 대시보드 항목 목록을 가져옵니다.
  * Supabase가 설정되지 않았거나 조회에 실패하면 샘플 데이터로 폴백합니다.
  * @returns 항목 배열
@@ -38,7 +54,13 @@ export async function getItems(): Promise<Item[]> {
       return sampleItems;
     }
 
-    return (data as ItemRow[]).map((row) => ({
+    const rows: unknown[] = Array.isArray(data) ? data : [];
+    const validRows = rows.filter(isItemRow);
+    if (validRows.length !== rows.length) {
+      log.warn({ total: rows.length, valid: validRows.length }, "형식이 맞지 않는 항목을 제외했습니다");
+    }
+
+    return validRows.map((row) => ({
       id: row.id,
       name: row.name,
       status: row.status,
